@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Saldo Makan</title>
+    <style>
+        /* --- CSS Variables --- */
+        :root {
+            --primary-color: #4F46E5; /* Indigo */
+            --primary-hover: #4338ca;
+            --secondary-color: #10B981; /* Emerald Green for Menu Button */
+            --secondary-hover: #059669;
+            --danger-color: #EF4444;
+            --bg-color: #F3F4F6;
+            --text-color: #1F2937;
+            --text-muted: #6B7280;
+            --card-bg: #FFFFFF;
+            --success-bg: #D1FAE5;
+            --success-text: #065F46;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            visibility: hidden; /* Mencegah glitch tampilan saat reload */
+        }
+
+        /* --- Utility Classes --- */
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- Container --- */
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 400px;
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Typography --- */
+        h2 {
+            color: var(--text-color);
+            font-weight: 700;
+            margin: 0;
+            text-align: center;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* --- Forms --- */
+        .form-group { margin-bottom: 1.25rem; }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            width: 100%;
+            padding: 0.875rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        /* Tombol Menu Khusus */
+        .btn-menu {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 1.5rem; /* Lebih besar */
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-menu:hover {
+            background-color: var(--secondary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-logout {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border: 1px solid #E5E7EB;
+            background: white;
+            color: var(--danger-color);
+            border-radius: 6px;
+            cursor: pointer;
+            position: absolute; /* Posisikan logout di luar flow normal */
+            top: 20px;
+            right: 20px;
+        }
+        .btn-logout:hover { background-color: #FEF2F2; }
+
+        /* --- Messages --- */
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        .result-box.show { display: block; animation: fadeIn 0.3s; }
+
+        .error-message {
+            color: var(--danger-color);
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+            font-size: 0.9rem;
+        }
+        
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .back-link:hover { color: var(--primary-color); }
+
+    </style>
+</head>
+<body>
+
+    <button id="logoutBtn" class="btn-logout hidden">Logout</button>
+
+
+    <div id="viewLogin" class="container">
+        <h2>Login Admin</h2>
+        <p class="subtitle">Sistem Manajemen Saldo</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="admin" required autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="12345" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Masuk</button>
+            <div id="loginError" class="error-message">Username atau password salah!</div>
+        </form>
+    </div>
+
+
+    <div id="viewDashboard" class="container hidden">
+        <h2>Selamat Datang</h2>
+        <p class="subtitle">Silakan pilih menu di bawah ini</p>
+        
+        <button id="btnOpenSaldo" class="btn btn-menu">
+            🍽️ Saldo Makan
+        </button>
+    </div>
+
+
+    <div id="viewMainForm" class="container hidden">
+        <h2>Update Saldo Makan</h2>
+        <p class="subtitle">Scan kartu dan tentukan tanggal</p>
+
+        <form id="updateForm">
+            <div class="form-group">
+                <label>NFC ID</label>
+                <input type="text" id="nfcId" placeholder="Contoh: 883-291-XA" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal Aktivasi</label>
+                <input type="date" id="dateInput" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Update Data</button>
+        </form>
+
+        <div id="resultBox" class="result-box"></div>
+        
+        <a class="back-link" id="btnBackToMenu">Kembali ke Menu</a>
+    </div>
+
+
+    <script>
+        // --- KONFIGURASI ---
+        const CREDENTIALS = { user: 'admin', pass: '12345' };
+
+        // --- DOM Elements ---
+        // Views
+        const viewLogin = document.getElementById('viewLogin');
+        const viewDashboard = document.getElementById('viewDashboard');
+        const viewMainForm = document.getElementById('viewMainForm');
+        
+        // Buttons & Forms
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const btnOpenSaldo = document.getElementById('btnOpenSaldo');
+        const btnBackToMenu = document.getElementById('btnBackToMenu');
+        const updateForm = document.getElementById('updateForm');
+        
+        // --- LOGIC: STATE MANAGEMENT ---
+        
+        // Fungsi untuk mengatur tampilan (Router sederhana)
+        function switchView(viewName) {
+            // Sembunyikan semua view dulu
+            viewLogin.classList.add('hidden');
+            viewDashboard.classList.add('hidden');
+            viewMainForm.classList.add('hidden');
+            logoutBtn.classList.add('hidden'); // Sembunyikan tombol logout defaultnya
+
+            if (viewName === 'login') {
+                viewLogin.classList.remove('hidden');
+            } 
+            else if (viewName === 'dashboard') {
+                viewDashboard.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden'); // Munculkan tombol logout
+            } 
+            else if (viewName === 'mainForm') {
+                viewMainForm.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden'); // Munculkan tombol logout
+            }
+        }
+
+        // --- 1. SAAT APLIKASI DIMUAT (RELOAD) ---
+        window.addEventListener('load', () => {
+            const session = localStorage.getItem('nfc_app_session');
+            
+            if (session === 'active') {
+                // JIKA SUDAH LOGIN, MASUK KE DASHBOARD (Bukan langsung Form)
+                switchView('dashboard');
+            } else {
+                switchView('login');
+            }
+            document.body.style.visibility = 'visible';
+        });
+
+        // --- 2. LOGIC LOGIN ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            if (u === CREDENTIALS.user && p === CREDENTIALS.pass) {
+                localStorage.setItem('nfc_app_session', 'active');
+                document.getElementById('loginError').style.display = 'none';
+                loginForm.reset();
+                
+                // Setelah login sukses, masuk ke Dashboard
+                switchView('dashboard');
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+
+        // --- 3. LOGIC TOMBOL "SALDO MAKAN" ---
+        btnOpenSaldo.addEventListener('click', () => {
+            // Pindah dari Dashboard ke Form Utama
+            switchView('mainForm');
+        });
+
+        // --- 4. LOGIC KEMBALI KE MENU ---
+        btnBackToMenu.addEventListener('click', () => {
+            // Reset form dan hasil jika kembali
+            updateForm.reset();
+            document.getElementById('resultBox').classList.remove('show');
+            switchView('dashboard');
+        });
+
+        // --- 5. LOGIC UPDATE DATA ---
+        updateForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nfc = document.getElementById('nfcId').value;
+            const dateVal = document.getElementById('dateInput').value;
+            const resBox = document.getElementById('resultBox');
+
+            if(!nfc || !dateVal) return;
+
+            const dateObj = new Date(dateVal);
+            const dateStr = dateObj.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year:'numeric'});
+
+            resBox.innerHTML = `✅ <strong>Berhasil!</strong><br>Saldo makan ID <strong>${nfc}</strong><br>Aktif per: ${dateStr}`;
+            resBox.classList.remove('show');
+            setTimeout(() => resBox.classList.add('show'), 10);
+        });
+
+        // --- 6. LOGIC LOGOUT ---
+        logoutBtn.addEventListener('click', () => {
+            if(confirm('Keluar dari aplikasi?')) {
+                localStorage.removeItem('nfc_app_session');
+                updateForm.reset();
+                document.getElementById('resultBox').classList.remove('show');
+                switchView('login');
+            }
+        });
+
+    </script>
+</body>
+</html>
